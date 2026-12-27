@@ -69,3 +69,33 @@ jobs:
       - name: Production build
         working-directory: frontend
         run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the packaged app
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Migrate the synthetic sample and verify the destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8080
+          curl -fsS "$base/" | grep -q 'id="root"'
+          curl -fsS "$base/demonstrations/successful-migration.csv" -o sample.csv
+          id=$(curl -fsS "$base/api/runs" -F 'name=Compose smoke test' \
+            -F profile_id=profile-patient-v1 -F 'source=@sample.csv;type=text/csv' | jq -er '.id')
+          curl -fsS -X POST "$base/api/runs/$id/migrate" |
+            jq -e '.metrics | .records_read == 2 and .loaded == 2'
+          curl -fsS -X POST "$base/api/runs/$id/verify" |
+            jq -e '.verification_status == "passed" and .verification.matching == 2'
+          echo "RUN_ID=$id" >> "$GITHUB_ENV"
+      - name: Verify the result survives app recreation
+        run: |
+          docker compose up --force-recreate --no-deps --wait --wait-timeout 90 app
+          curl -fsS "http://127.0.0.1:8080/api/runs/$RUN_ID" |
+            jq -e '.verification_status == "passed" and .verification.matching == 2'
+      - name: Stop services
+        if: always()
+        run: docker compose down
