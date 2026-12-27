@@ -1,0 +1,13 @@
+patient_ref,family_name,given_name,middle_name,date_of_birth,administrative_sex,postal_code,city,phone_number
+SYN-14001,Ng, Mina ,,1988-04-12,F,SYN-201,Example City,000-000-1401
+SYN-14002,Okoye,Sam,Lee,1979-11-03,male, SYN-202 ,Example City,000-000-1402
+SYN-14003,Shah,Priya,,1975-12-01,Unknown,SYN-403,Example City,000-000-1403
+SYN-14004,,Ada,,1984-03-02,F,SYN-404,Example City,000-000-1404
+SYN-14005,Diaz,Luis,,1990-02-31,M,SYN-405,Example City,000-000-1405
+SYN 14006,Chen,Wei,,1981-01-09,F,SYN-406,Example City,000-000-1406
+SYN-14007,Nguyen,An,,1994-07-22,F,SYN-407,Example City,000-000-1407
+SYN-14007,Diaz,Rosa,,1994-07-22,M,SYN-408,Example City,000-000-1408
+SYN-14009,Okeke,Ife,,1986-05-15,X,SYN-409,Example City,000-000-1409
+SYN-14010,Berg,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,,1991-08-30,F,SYN-410,Example City,000-000-1410
+SYN-14011,Ibarra,Nora,,1968-02-02,Female,SYN-411,Example City,000-000-1411
+SYN-14012,Adeyemi,Eli,,2001-10-10,U,SYN-412,Example City,

@@ -1,0 +1,6 @@
+patient_ref,family_name,given_name,middle_name,date_of_birth,administrative_sex,postal_code,city,phone_number
+PAT-8201,,Ada,,1990-01-15,F,SYN-301,Example City,000-000-8201
+PAT-8202,Berg,Noah,,1990-02-31,M,SYN-302,Example City,000-000-8202
+PAT 8203,Chen,Lin,,1991-06-01,U,SYN-303,Example City,000-000-8203
+PAT-8204,Chen,Lin,,1991-06-01,U,SYN-304,Example City,000-000-8204
+PAT-8204,Diaz,Omar,,1992-07-04,F,SYN-305,Example City,000-000-8205

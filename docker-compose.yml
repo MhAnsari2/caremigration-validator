@@ -1,0 +1,58 @@
+# Local installation. The published application port is loopback only.
+# The database is not published. The named volume keeps PostgreSQL data
+# across container restarts and recreation. `docker compose down` keeps it.
+# `docker compose down -v` deletes it. Nothing here truncates or reseeds.
+
+name: caremigration-validator
+
+services:
+  postgres:
+    image: postgres:16.15-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-care_migration}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replace-me}
+      POSTGRES_DB: ${POSTGRES_DB:-care_migration}
+    volumes:
+      - care_migration_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-care_migration}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replace-me}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-care_migration}
+      POSTGRES_PORT: "5432"
+      FRONTEND_DIST: /opt/care-migration/frontend
+      APP_LISTEN_PORT: "8080"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: "no"
+
+volumes:
+  care_migration_data:
+    name: caremigration-validator-data

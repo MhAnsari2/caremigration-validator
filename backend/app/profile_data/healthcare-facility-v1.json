@@ -1,0 +1,89 @@
+{
+  "id": "profile-facility-v1",
+  "name": "Healthcare facility",
+  "version": "v1",
+  "entity": "Healthcare facility",
+  "key_field": "facility_ref",
+  "input_contract": "UTF-8 CSV columns: facility_ref, facility_name, facility_type, city, postal_code, phone_number, licensed_on",
+  "output_contract": "target.facilities columns: facility_ref, facility_name, facility_type, city, postal_code, phone_number, licensed_on",
+  "readiness_check_count": 4,
+  "output_check_count": 4,
+  "source_contract": {
+    "format": "csv",
+    "encoding": "utf-8",
+    "fields": [
+      {"name": "facility_ref"},
+      {"name": "facility_name"},
+      {"name": "facility_type"},
+      {"name": "city"},
+      {"name": "postal_code"},
+      {"name": "phone_number"},
+      {"name": "licensed_on"}
+    ]
+  },
+  "readiness": {
+    "required_fields": ["facility_name", "facility_type", "licensed_on"],
+    "business_key": {
+      "field": "facility_ref",
+      "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+      "max_length": 64
+    },
+    "source_formats": [
+      {
+        "field": "licensed_on",
+        "form": "calendar_date",
+        "pattern": "YYYY-MM-DD"
+      }
+    ]
+  },
+  "transformation": {
+    "fields": [
+      {"name": "facility_ref", "operation": "copy"},
+      {"name": "facility_name", "operation": "trim"},
+      {
+        "name": "facility_type",
+        "operation": "map",
+        "entries": [
+          {"from": "hospital", "to": "hospital"},
+          {"from": "Hospital", "to": "hospital"},
+          {"from": "HOSPITAL", "to": "hospital"},
+          {"from": "clinic", "to": "clinic"},
+          {"from": "Clinic", "to": "clinic"},
+          {"from": "CLINIC", "to": "clinic"},
+          {"from": "laboratory", "to": "laboratory"},
+          {"from": "Laboratory", "to": "laboratory"},
+          {"from": "LABORATORY", "to": "laboratory"},
+          {"from": "lab", "to": "laboratory"},
+          {"from": "Lab", "to": "laboratory"},
+          {"from": "LAB", "to": "laboratory"}
+        ]
+      },
+      {"name": "city", "operation": "trim"},
+      {"name": "postal_code", "operation": "trim"},
+      {"name": "phone_number", "operation": "trim"},
+      {
+        "name": "licensed_on",
+        "operation": "calendar_date",
+        "representation": "YYYY-MM-DD"
+      }
+    ]
+  },
+  "target_contract": {
+    "schema": "target",
+    "table": "facilities",
+    "fields": [
+      {"name": "facility_ref", "type": "text", "required": true, "max_length": 64},
+      {"name": "facility_name", "type": "text", "required": true, "max_length": 120},
+      {
+        "name": "facility_type",
+        "type": "text",
+        "required": true,
+        "allowed_values": ["hospital", "clinic", "laboratory"]
+      },
+      {"name": "city", "type": "text", "required": false, "max_length": 80},
+      {"name": "postal_code", "type": "text", "required": false, "max_length": 16},
+      {"name": "phone_number", "type": "text", "required": false, "max_length": 32},
+      {"name": "licensed_on", "type": "date", "required": true}
+    ]
+  }
+}

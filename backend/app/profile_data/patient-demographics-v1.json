@@ -1,0 +1,103 @@
+{
+  "id": "profile-patient-v1",
+  "name": "Patient demographics",
+  "version": "v1",
+  "entity": "Patient",
+  "key_field": "patient_ref",
+  "input_contract": "UTF-8 CSV columns: patient_ref, family_name, given_name, middle_name, date_of_birth, administrative_sex, postal_code, city, phone_number",
+  "output_contract": "target.patients columns: patient_ref, family_name, given_name, middle_name, date_of_birth, administrative_sex, postal_code, city, phone_number",
+  "readiness_check_count": 4,
+  "output_check_count": 4,
+  "source_contract": {
+    "format": "csv",
+    "encoding": "utf-8",
+    "fields": [
+      {"name": "patient_ref"},
+      {"name": "family_name"},
+      {"name": "given_name"},
+      {"name": "middle_name"},
+      {"name": "date_of_birth"},
+      {"name": "administrative_sex"},
+      {"name": "postal_code"},
+      {"name": "city"},
+      {"name": "phone_number"}
+    ]
+  },
+  "readiness": {
+    "required_fields": [
+      "family_name",
+      "given_name",
+      "date_of_birth",
+      "administrative_sex"
+    ],
+    "business_key": {
+      "field": "patient_ref",
+      "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+      "max_length": 64
+    },
+    "source_formats": [
+      {
+        "field": "date_of_birth",
+        "form": "calendar_date",
+        "pattern": "YYYY-MM-DD"
+      }
+    ]
+  },
+  "transformation": {
+    "fields": [
+      {"name": "patient_ref", "operation": "copy"},
+      {"name": "family_name", "operation": "trim"},
+      {"name": "given_name", "operation": "trim"},
+      {"name": "middle_name", "operation": "trim"},
+      {
+        "name": "date_of_birth",
+        "operation": "calendar_date",
+        "representation": "YYYY-MM-DD"
+      },
+      {
+        "name": "administrative_sex",
+        "operation": "map",
+        "entries": [
+          {"from": "F", "to": "F"},
+          {"from": "M", "to": "M"},
+          {"from": "U", "to": "U"},
+          {"from": "f", "to": "F"},
+          {"from": "m", "to": "M"},
+          {"from": "u", "to": "U"},
+          {"from": "female", "to": "F"},
+          {"from": "male", "to": "M"},
+          {"from": "unknown", "to": "U"},
+          {"from": "Female", "to": "F"},
+          {"from": "Male", "to": "M"},
+          {"from": "Unknown", "to": "U"},
+          {"from": "FEMALE", "to": "F"},
+          {"from": "MALE", "to": "M"},
+          {"from": "UNKNOWN", "to": "U"}
+        ]
+      },
+      {"name": "postal_code", "operation": "trim"},
+      {"name": "city", "operation": "trim"},
+      {"name": "phone_number", "operation": "trim"}
+    ]
+  },
+  "target_contract": {
+    "schema": "target",
+    "table": "patients",
+    "fields": [
+      {"name": "patient_ref", "type": "text", "required": true, "max_length": 64},
+      {"name": "family_name", "type": "text", "required": true, "max_length": 80},
+      {"name": "given_name", "type": "text", "required": true, "max_length": 40},
+      {"name": "middle_name", "type": "text", "required": false, "max_length": 40},
+      {"name": "date_of_birth", "type": "date", "required": true},
+      {
+        "name": "administrative_sex",
+        "type": "text",
+        "required": true,
+        "allowed_values": ["F", "M", "U"]
+      },
+      {"name": "postal_code", "type": "text", "required": false, "max_length": 16},
+      {"name": "city", "type": "text", "required": false, "max_length": 80},
+      {"name": "phone_number", "type": "text", "required": false, "max_length": 32}
+    ]
+  }
+}

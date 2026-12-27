@@ -1,0 +1,3 @@
+# Installers used to build this package without fetching an unpinned copy.
+setuptools>=68
+wheel

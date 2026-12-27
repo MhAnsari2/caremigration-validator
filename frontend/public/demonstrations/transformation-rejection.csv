@@ -1,0 +1,4 @@
+patient_ref,family_name,given_name,middle_name,date_of_birth,administrative_sex,postal_code,city,phone_number
+PAT-8301,Ibarra,Elena,,1985-05-20,X,SYN-401,Example City,000-000-8301
+PAT-8302,Nguyen,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,,1986-08-09,F,SYN-402,Example City,000-000-8302
+PAT-8303,Shah,Priya,,1975-12-01,Unknown,SYN-403,Example City,000-000-8303

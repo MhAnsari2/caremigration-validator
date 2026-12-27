@@ -1,0 +1,46 @@
+
+[data-mode='guided'] {
+  color: var(--ink);
+  --canvas: #f8f7f4;
+  --rail: #edf4f0;
+  --rail-ink: #16343b;
+  --rail-muted: #3e5c57;
+  --rail-active: #d6eae3;
+  --rail-active-ink: #075a55;
+  --ink: #16343b;
+  --ink-muted: #526473;
+  --primary: #0b756d;
+  --primary-hover: #07564f;
+  --primary-subtle: #e6f1ee;
+  --subtle: #f3f1ec;
+  --radius: 14px;
+  font-size: 16px;
+}
+
+[data-mode='professional'] {
+  color: var(--ink);
+  --canvas: #f4f6f8;
+  --rail: #11263a;
+  --rail-ink: #f2f7fa;
+  --rail-muted: #c5d4e0;
+  --rail-active: #0b6a68;
+  --rail-active-ink: #ffffff;
+  --ink: #182b3d;
+  --ink-muted: #405565;
+  --primary: #0b756d;
+  --primary-hover: #07564f;
+  --primary-subtle: #e7f3f2;
+  --subtle: #edf2f3;
+  --radius: 9px;
+  font-size: 15px;
+}
+
+/* Declared on the mode element so var() resolves here, not on :root. */
+[data-mode='guided'],
+[data-mode='professional'] {
+  --surface-sunken: var(--canvas);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --accent: var(--primary);
+  --accent-hover: var(--primary-hover);
+}
