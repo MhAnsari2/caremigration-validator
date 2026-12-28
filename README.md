@@ -26,7 +26,20 @@ docker compose up --build
 
 A review decision records your assessment. To try a different source value, save a correction draft and create a revised migration. The original run stays available for comparison.
 
-## Try the other outcomes
+## Larger runs
+
+Download a CSV below or choose it under **Sample files** in the app. Use the same patient profile and steps as above.
+
+| Synthetic CSV | Readiness rejects | Conversion rejects | Loaded and matched | Median time |
+| --- | ---: | ---: | ---: | ---: |
+| [1,000 records with errors](frontend/public/demonstrations/patients-1000-mixed.csv) | 10 | 10 | 980 | 0.919 s |
+| [10,000 valid records](frontend/public/demonstrations/patients-10000-valid.csv) | 0 | 0 | 10,000 | 9.045 s |
+
+In the mixed run, **98% imported** and **100% of expected records matched**. Open the issue list to see which records were excluded and why.
+
+Times cover upload and readiness, migration and verification across three local trials per file using FastAPI TestClient and PostgreSQL. Browser and network time are excluded. See the [benchmark method and results](docs/benchmarks.md) for timings, limits and reproduction steps.
+
+## Other small examples
 
 | Synthetic CSV | Read | Excluded | Loaded | Verification |
 | --- | ---: | ---: | ---: | --- |

@@ -183,3 +183,46 @@ def test_transformation_rejection_file_loads_only_the_specified_row(
     assert outcome["verification"]["missing"] == 0
     assert outcome["verification"]["unexpected"] == 0
     assert outcome["verification"]["changed"] == 0
+
+
+def test_mixed_sample_preserves_all_twenty_exclusions(client: TestClient):
+    run = _upload(client, "Mixed patient intake", "patients-1000-mixed.csv")
+    assert run["metrics"]["readiness_rejected"] == 10
+    path = f"/api/runs/{run['id']}"
+    assert client.post(path + "/migrate").status_code == 200
+    response = client.post(path + "/verify")
+    assert response.status_code == 200
+    verified = response.json()
+    assert verified["metrics"] == {
+        "records_read": 1000,
+        "readiness_rejected": 10,
+        "transformation_rejected": 10,
+        "blocked_at_load": 0,
+        "loaded": 980,
+    }
+    assert verified["verification_status"] == "passed"
+    assert verified["verification"]["matching"] == 980
+    expected = [
+        (f"SYN-{offset + index:05d}", rule, field, value)
+        for offset in range(0, 1000, 200)
+        for index, rule, field, value in (
+            (1, "RDY-REQ-01", "family_name", ""),
+            (2, "RDY-FMT-01", "date_of_birth", "1990-02-31"),
+            (3, "TRN-MAP-01", "administrative_sex", "X"),
+            (4, "OUT-LEN-01", "given_name", "A" * 41),
+        )
+    ]
+    assert sorted(_issues(client, run["id"])) == expected
+
+
+def test_full_size_sample_loads_and_matches(client: TestClient):
+    run = _upload(client, "Full patient intake", "patients-10000-valid.csv")
+    path = f"/api/runs/{run['id']}"
+    assert client.post(path + "/migrate").status_code == 200
+    response = client.post(path + "/verify")
+    assert response.status_code == 200
+    verified = response.json()
+    assert verified["metrics"]["records_read"] == 10_000
+    assert verified["metrics"]["loaded"] == 10_000
+    assert verified["verification_status"] == "passed"
+    assert verified["verification"]["matching"] == 10_000

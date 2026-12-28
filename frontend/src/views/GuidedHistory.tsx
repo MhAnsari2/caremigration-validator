@@ -167,7 +167,6 @@ function GuidedHistory({
             ))}
           </div>
           <p className="footnote">
-            These are the three sample files already linked from the current new-run screen.
             Choosing one here does not upload it. A stored test migration is labeled separately
             and replays a saved result.
           </p>

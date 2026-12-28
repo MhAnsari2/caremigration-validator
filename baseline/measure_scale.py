@@ -3,7 +3,7 @@
 Run from the repository root with DATABASE_URL and TEST_DATABASE_URL set.
 The script reuses the pytest database guard and points the process at the
 isolated test database before it starts TestClient. It does not change
-application code. It prints one JSON object per size and returns a nonzero
+application code. It prints one JSON object per case and returns a nonzero
 status when an expected outcome, status, count, or cap check fails.
 """
 
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "backend" / "tests"))
 
-from baseline.specify import expected_loaded_row, render_csv, scale_rows  # noqa: E402
+from baseline.specify import expected_loaded_row, mixed_rows, render_csv, scale_rows  # noqa: E402
 
 CAP_DETAIL = "The source file exceeds the 10000 row limit."
 
@@ -28,7 +28,9 @@ def _elapsed(started: float) -> float:
     return round(time.perf_counter() - started, 3)
 
 
-def scale_failures(size: int, observed: dict) -> list[str]:
+def scale_failures(
+    size: int, observed: dict, *, expected_readiness: int = 0, expected_transformed: int = 0
+) -> list[str]:
     """Reasons one measured size missed the handwritten expectation."""
     reasons: list[str] = []
     if observed.get("create_status") != 201:
@@ -50,20 +52,21 @@ def scale_failures(size: int, observed: dict) -> list[str]:
     loaded = metrics.get("loaded")
     if read != size:
         reasons.append(f"records read {read}")
-    if readiness != 0:
+    expected_loaded = size - expected_readiness - expected_transformed
+    if readiness != expected_readiness:
         reasons.append(f"readiness rejected {readiness}")
-    if transformed != 0:
+    if transformed != expected_transformed:
         reasons.append(f"transformation rejected {transformed}")
     if blocked != 0:
         reasons.append(f"blocked at load {blocked}")
-    if loaded != size:
+    if loaded != expected_loaded:
         reasons.append(f"loaded {loaded}")
     if None not in (read, readiness, transformed, blocked, loaded):
         if read != readiness + transformed + blocked + loaded:
             reasons.append("count invariant failed")
     elif "count invariant failed" not in reasons:
         reasons.append("count invariant failed")
-    if observed.get("matching") != size:
+    if observed.get("matching") != expected_loaded:
         reasons.append(f"matching {observed.get('matching')}")
     if observed.get("destination_matches_independent_expectation") is not True:
         reasons.append("destination differed from the independent expectation")
@@ -120,19 +123,37 @@ def main() -> int:
 
     failures: list[str] = []
     with TestClient(app) as client:
-        for size in (100, 1_000, 5_000, 10_000):
-            rows = scale_rows(size)
-            expected = [expected_loaded_row(row) for row in rows]
+        samples = ROOT / "frontend" / "public" / "demonstrations"
+        for size, filename in (
+            (100, "scale-100.csv"),
+            (1_000, "scale-1000.csv"),
+            (1_000, "patients-1000-mixed.csv"),
+            (5_000, "scale-5000.csv"),
+            (10_000, "patients-10000-valid.csv"),
+        ):
+            mixed = filename == "patients-1000-mixed.csv"
+            rows = mixed_rows() if mixed else scale_rows(size)
+            expected = [
+                expected_loaded_row(row) for i, row in enumerate(rows)
+                if not mixed or i % 200 >= 4
+            ]
             payload = render_csv(rows)
+            if filename.startswith("patients-"):
+                published = (samples / filename).read_bytes()
+                if published.replace(b"\r\n", b"\n") != payload:
+                    raise ValueError(f"{filename} differs from the synthetic specification")
+                payload = published
+            exclusions = {"expected_readiness": 10, "expected_transformed": 10} if mixed else {}
             started = time.perf_counter()
             created = client.post(
                 "/api/runs",
-                data={"name": f"Stage 14 scale {size}", "profile_id": PATIENT_PROFILE.id},
-                files={"source": (f"scale-{size}.csv", payload, "text/csv")},
+                data={"name": filename, "profile_id": PATIENT_PROFILE.id},
+                files={"source": (filename, payload, "text/csv")},
             )
             create_s = _elapsed(started)
             observed: dict = {
                 "rows": size,
+                "file": filename,
                 "bytes": len(payload),
                 "create_seconds": create_s,
                 "create_status": created.status_code,
@@ -141,7 +162,7 @@ def main() -> int:
                 observed["error"] = created.text
                 print(json.dumps(observed))
                 failures.extend(
-                    f"{size}: {reason}" for reason in scale_failures(size, observed)
+                    f"{filename}: {reason}" for reason in scale_failures(size, observed, **exclusions)
                 )
                 continue
             run_id = created.json()["id"]
@@ -177,8 +198,8 @@ def main() -> int:
                     "metrics": metrics,
                 }
             )
-            print(json.dumps({key: value for key, value in observed.items() if key != "metrics"}))
-            failures.extend(f"{size}: {reason}" for reason in scale_failures(size, observed))
+            print(json.dumps(observed))
+            failures.extend(f"{filename}: {reason}" for reason in scale_failures(size, observed, **exclusions))
 
         extra = scale_rows(10_001)
         refused = client.post(
