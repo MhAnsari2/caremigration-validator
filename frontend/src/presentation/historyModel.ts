@@ -26,7 +26,7 @@ export interface SampleFile {
 }
 
 /**
- * The three synthetic files already linked from the new-run screen.
+ * Synthetic files shared by history and the new migration screen.
  * Downloading one does not upload it.
  */
 export const SAMPLE_FILES: readonly SampleFile[] = [
@@ -47,6 +47,18 @@ export const SAMPLE_FILES: readonly SampleFile[] = [
     title: 'Transformation rejection',
     shortLabel: 'transformation rejection',
     detail: 'Download, then choose the file on the new migration screen. 2 records have conversion errors and 1 record moves.',
+  },
+  {
+    href: '/demonstrations/patients-1000-mixed.csv',
+    title: '1,000 records with errors',
+    shortLabel: '1,000 mixed',
+    detail: 'Choose this file on the new migration screen. 10 fail readiness, 10 fail conversion and 980 match.',
+  },
+  {
+    href: '/demonstrations/patients-10000-valid.csv',
+    title: '10,000 valid records',
+    shortLabel: '10,000 valid',
+    detail: 'Choose this file on the new migration screen. All 10,000 records should load and match.',
   },
 ]
 

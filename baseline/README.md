@@ -18,3 +18,5 @@ DATABASE_URL=postgresql://.../care_migration TEST_DATABASE_URL=postgresql://.../
 `measure_scale.py` switches to the isolated test database before opening TestClient. A failed status, count, invariant, destination comparison, or row-cap check exits nonzero. The application database is not the measurement target.
 
 The locked check is `pytest tests/test_stage14_baseline.py` from `backend`, with both database URLs configured as above.
+
+The [benchmark guide](../docs/benchmarks.md) describes both published datasets and the [recorded trial results](benchmark-results.csv).

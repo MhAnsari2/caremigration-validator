@@ -21,6 +21,11 @@ Profile `profile-patient-v1`, version `v1`. Counts below use the count
 invariant. One rejected record is one count, even when a later rule could
 also have applied. Blocked at load is 0 for each file.
 
+- [1,000 records with 20 deliberate errors](../frontend/public/demonstrations/patients-1000-mixed.csv)
+- [10,000 valid records](../frontend/public/demonstrations/patients-10000-valid.csv)
+
+See the [larger demo guide](benchmarks.md) for the error locations and measured results.
+
 ## Successful migration
 
 `frontend/public/demonstrations/successful-migration.csv`

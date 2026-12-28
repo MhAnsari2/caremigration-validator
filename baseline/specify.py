@@ -92,3 +92,14 @@ def render_csv(rows: list[dict[str, str]]) -> bytes:
     writer.writeheader()
     writer.writerows(rows)
     return buffer.getvalue().encode("utf-8")
+
+
+def mixed_rows() -> list[dict[str, str]]:
+    """Five groups of 200, with four distinct failures per group."""
+    rows = scale_rows(1_000)
+    for offset in range(0, 1_000, 200):
+        rows[offset]["family_name"] = ""
+        rows[offset + 1]["date_of_birth"] = "1990-02-31"
+        rows[offset + 2]["administrative_sex"] = "X"
+        rows[offset + 3]["given_name"] = "A" * 41
+    return rows
